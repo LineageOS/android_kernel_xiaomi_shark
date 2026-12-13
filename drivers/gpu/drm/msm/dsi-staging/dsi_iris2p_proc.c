@@ -250,7 +250,7 @@ void iris_cmlut_color_temp_set(u32 cctvalue, u32 cm_gamut)
 
 	if ((xvalue >= IRIS_X_8000K)&&(xvalue < IRIS_X_6500K)) {
 		ratio = ((xvalue - IRIS_X_8000K)*10000)/(IRIS_X_6500K - IRIS_X_8000K);
-		pr_info( "%s: ratio= %d\n", __func__, ratio );
+		pr_debug( "%s: ratio= %d\n", __func__, ratio );
 		switch(cm_gamut) {
 			case CM_NTSC:
 				iris_cmlut_interpolation(ratio, lut_info->cmlut[CMI_NTSC_6500], lut_info->cmlut[CMI_NTSC_8000]);
@@ -261,12 +261,18 @@ void iris_cmlut_color_temp_set(u32 cctvalue, u32 cm_gamut)
 			case CM_DCI_P3:
 				iris_cmlut_interpolation(ratio, lut_info->cmlut[CMI_P3_6500], lut_info->cmlut[CMI_P3_8000]);
 				break;
+			case CM_SDR_GAME:
+				iris_cmlut_interpolation(ratio, lut_info->cmlut[CMI_SDR_GAME_6500], lut_info->cmlut[CMI_SDR_GAME_8000]);
+				break;
+			case CM_SDR_VIDEO:
+				iris_cmlut_interpolation(ratio, lut_info->cmlut[CMI_SDR_VIDEO_6500], lut_info->cmlut[CMI_SDR_VIDEO_8000]);
+				break;
 			default:
 				break;
 		}
 	} else if ((xvalue <= IRIS_X_2800K)&&(xvalue >= IRIS_X_6500K)) {
 		ratio = ((xvalue - IRIS_X_6500K)*10000)/(IRIS_X_2800K - IRIS_X_6500K);
-		pr_info( "%s: ratio= %d\n", __func__, ratio );
+		pr_debug( "%s: ratio= %d\n", __func__, ratio );
 		switch(cm_gamut) {
 			case CM_NTSC:
 				iris_cmlut_interpolation(ratio, lut_info->cmlut[CMI_NTSC_2800], lut_info->cmlut[CMI_NTSC_6500]);
@@ -276,6 +282,12 @@ void iris_cmlut_color_temp_set(u32 cctvalue, u32 cm_gamut)
 				break;
 			case CM_DCI_P3:
 				iris_cmlut_interpolation(ratio, lut_info->cmlut[CMI_P3_2800], lut_info->cmlut[CMI_P3_6500]);
+				break;
+			case CM_SDR_GAME:
+				iris_cmlut_interpolation(ratio, lut_info->cmlut[CMI_SDR_GAME_2800], lut_info->cmlut[CMI_SDR_GAME_6500]);
+				break;
+			case CM_SDR_VIDEO:
+				iris_cmlut_interpolation(ratio, lut_info->cmlut[CMI_SDR_VIDEO_2800], lut_info->cmlut[CMI_SDR_VIDEO_6500]);
 				break;
 			default:
 				break;
