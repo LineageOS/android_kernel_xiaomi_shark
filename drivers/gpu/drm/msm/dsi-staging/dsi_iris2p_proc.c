@@ -1324,6 +1324,14 @@ int iris_feature_setting_update_proc(void)
 			lut_table_update = true;
 			gamma_table_update = true;
 		}
+		if ((chip_setting->cm_setting.color_temp_en
+				!= user_setting->cm_setting.color_temp_en)
+			|| (user_setting->cm_setting.color_temp_en
+				&& ((chip_setting->cm_setting.color_temp
+						!= user_setting->cm_setting.color_temp)
+					|| (chip_setting->cm_setting.color_temp_adjust
+						!= user_setting->cm_setting.color_temp_adjust))))
+			lut_table_update = true;
 		chip_setting->cm_setting = user_setting->cm_setting;
 		iris_cmd_reg_add(&meta_cmd, IRIS_CM_SETTING_ADDR, *((u32 *)&chip_setting->cm_setting));
 		settint_update->cm_setting = false;
