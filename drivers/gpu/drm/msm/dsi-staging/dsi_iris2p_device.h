@@ -117,6 +117,7 @@ enum iris_config_type {
 #define IRIS_MODE_RFB_PREPARE_DONE      0x9
 #define IRIS_MODE_RFB_PREPARE_TIMEOUT   0xa
 #define IRIS_MODE_FRC2RFB               0xb
+#define IRIS_MODE_FRC_HDR_REJECTED      0xc
 
 
 enum iris_oprt_type {

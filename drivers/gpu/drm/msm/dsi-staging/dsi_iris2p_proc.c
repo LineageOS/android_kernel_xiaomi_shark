@@ -1197,6 +1197,8 @@ static int iris_oprt_get_lcd_calib_data(u32 type, u32 count, void __user *argp)
 	kfree(val);
 	return ret;
 }
+static bool iris_frc_hdr_rejected;
+
 static int iris_set_mode(void __user *argp)
 {
 	int ret;
@@ -1209,6 +1211,14 @@ static int iris_set_mode(void __user *argp)
 		data, mode_state->sf_notify_mode);
 
 	mode = data & 0xffff;
+	/* MEMC can't be used together with HDR */
+	if (iris_info.user_setting.hdr_setting.hdren
+			&& mode == IRIS_MODE_FRC_PREPARE) {
+		iris_frc_hdr_rejected = true;
+		return ret;
+	}
+	iris_frc_hdr_rejected = false;
+
 	if (mode != mode_state->sf_notify_mode)
 	{
 		mode_state->sf_notify_mode = mode;
@@ -1225,7 +1235,10 @@ static int iris_get_mode(void __user *argp)
 	uint32_t mode;
 	struct iris_mode_state *mode_state = &iris_info.mode_state;
 
-	mode = mode_state->sf_notify_mode;
+	if (iris_info.user_setting.hdr_setting.hdren && iris_frc_hdr_rejected)
+		mode = IRIS_MODE_FRC_HDR_REJECTED;
+	else
+		mode = mode_state->sf_notify_mode;
 	pr_debug("mode = %d\n", mode_state->sf_notify_mode);
 	ret = copy_to_user(argp, &mode, sizeof(uint32_t));
 
