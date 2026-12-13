@@ -160,9 +160,6 @@ static int dsi_bridge_attach(struct drm_bridge *bridge)
 {
 	struct dsi_bridge *c_bridge = to_dsi_bridge(bridge);
 
-	int event = DRM_BLANK_UNBLANK;
-	g_notify_data.data = &event;
-
 	if (!bridge) {
 		pr_err("Invalid params\n");
 		return -EINVAL;
@@ -177,7 +174,10 @@ static int dsi_bridge_attach(struct drm_bridge *bridge)
 static void dsi_bridge_pre_enable(struct drm_bridge *bridge)
 {
 	int rc = 0;
+	int event = DRM_BLANK_UNBLANK;
 	struct dsi_bridge *c_bridge = to_dsi_bridge(bridge);
+
+	g_notify_data.data = &event;
 
 	if (!bridge) {
 		pr_err("Invalid params\n");
@@ -243,16 +243,10 @@ static void dsi_bridge_enable(struct drm_bridge *bridge)
 	struct dsi_bridge *c_bridge = to_dsi_bridge(bridge);
 	struct dsi_display *display;
 
-	int event = DRM_BLANK_POWERDOWN;
-	g_notify_data.data = &event;
-
 	if (!bridge) {
 		pr_err("Invalid params\n");
 		return;
 	}
-
-	drm_notifier_call_chain(DRM_EARLY_EVENT_BLANK, &g_notify_data);
-	drm_notifier_call_chain(DRM_EVENT_BLANK, &g_notify_data);
 
 	if (c_bridge->dsi_mode.dsi_mode_flags &
 			(DSI_MODE_FLAG_SEAMLESS | DSI_MODE_FLAG_VRR |
@@ -296,12 +290,18 @@ static void dsi_bridge_disable(struct drm_bridge *bridge)
 static void dsi_bridge_post_disable(struct drm_bridge *bridge)
 {
 	int rc = 0;
+	int event = DRM_BLANK_POWERDOWN;
 	struct dsi_bridge *c_bridge = to_dsi_bridge(bridge);
+
+	g_notify_data.data = &event;
 
 	if (!bridge) {
 		pr_err("Invalid params\n");
 		return;
 	}
+
+	drm_notifier_call_chain(DRM_EARLY_EVENT_BLANK, &g_notify_data);
+	drm_notifier_call_chain(DRM_EVENT_BLANK, &g_notify_data);
 
 	SDE_ATRACE_BEGIN("dsi_bridge_post_disable");
 	SDE_ATRACE_BEGIN("dsi_display_disable");
