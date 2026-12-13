@@ -87,6 +87,7 @@ enum iris_config_type {
 	IRIS_HDR_SETTING = 50,
 	IRIS_SDR_TO_HDR = 51,
 	IRIS_GAMMA_TABLE_EN = 58,
+	IRIS_FTC_ENABLE = 59,
 
 	// For config only used in system, start from 100 if possible.
 	IRIS_SEND_FRAME = 100,

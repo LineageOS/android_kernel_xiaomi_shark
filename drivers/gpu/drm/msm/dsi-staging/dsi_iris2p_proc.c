@@ -786,6 +786,14 @@ int iris_configure(u32 type, u32 value)
 		else
 			iris_cm_setting_force_update = true;
 		break;
+	case IRIS_FTC_ENABLE:
+		user_setting->cm_setting.ftc_en = value & 0x1;
+		user_setting->cm_setting.update = 1;
+		if (iris_info.lut_info.lut_fw_state && iris_info.gamma_info.gamma_fw_state)
+			settint_update->cm_setting = true;
+		else
+			iris_cm_setting_force_update = true;
+		break;
 	case IRIS_CINEMA_MODE:
 		user_setting->pq_setting.cinema_en = value & 0x1;
 		user_setting->pq_setting.update = 1;
