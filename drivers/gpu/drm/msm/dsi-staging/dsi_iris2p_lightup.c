@@ -256,9 +256,12 @@ void iris_feature_setting_update_check(void)
 			settint_update->cm_setting = false;
 	}
 
+	/* HDR is turned on again by the video player when needed */
 	if ((user_setting->hdr_setting.hdrlevel != chip_setting->hdr_setting.hdrlevel)
-		|| (user_setting->hdr_setting.hdren != chip_setting->hdr_setting.hdren))
-		settint_update->hdr_setting = true;
+		|| (user_setting->hdr_setting.hdren != chip_setting->hdr_setting.hdren)) {
+		user_setting->hdr_setting.hdrlevel = chip_setting->hdr_setting.hdrlevel;
+		user_setting->hdr_setting.hdren = chip_setting->hdr_setting.hdren;
+	}
 
 	if (user_setting->lux_value.luxvalue != chip_setting->lux_value.luxvalue)
 		settint_update->lux_value = true;
