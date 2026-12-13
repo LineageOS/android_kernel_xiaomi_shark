@@ -572,9 +572,6 @@ void iris_cmlut_table_update(struct dsi_panel *panel,
  			if (chip_setting->cm_setting.sensor_auto_en) {
  				iris_cmlut_color_temp_set(temp_value, chip_setting->cm_setting.cm3d);
  				iris_cmlut_grcp_set(panel, CMI_CALCULATION, (u32)IRIS_CMLUT_IP_ADDR);
- 			} else {
- 				iris_cmlut_color_temp_set(chip_setting->cct_value.cctvalue, chip_setting->cm_setting.cm3d);
- 				iris_cmlut_grcp_set(panel, CMI_CALCULATION, (u32)IRIS_CMLUT_IP_ADDR);
  			}
  		} else {
  			switch (chip_setting->cm_setting.cm3d) {
