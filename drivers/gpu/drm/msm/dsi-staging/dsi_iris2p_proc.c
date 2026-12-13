@@ -465,9 +465,6 @@ void iris_gamma_table_update(struct feature_setting *chip_setting)
 	}
 
 	//pr_err("%d, %d, %d, %d\n", dither_mode, Gamma_size, width, length);
-	iris_gamma_table_reg_add(0xf1580000, Gamma_size + (dither_mode << 2) + (((width == 12) ? 0 : 1) << 15), false);
-	iris_gamma_table_reg_add(0xf159ffd4, 1, false);
-
 	iris_gamma_table_reg_add(0xf1590010, 0, false);
 	iris_gamma_table_reg_add(0xf1590014, 0, false);
 	iris_gamma_table_reg_add(0xf1590018, 0, false);
