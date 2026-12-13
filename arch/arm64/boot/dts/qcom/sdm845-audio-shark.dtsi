@@ -32,6 +32,7 @@
         /delete-property/ qcom,hph-en0-gpio;
         /delete-property/ qcom,hph-en1-gpio;
         qcom,tas2559_smartpa;
+        qcom,msm-mbhc-hs-mic-max-threshold-mv = <1750>;
         qcom,msm-mbhc-usbc-audio-supported = <1>;
         qcom,usbc-analog-en1-gpio = <&wcd_usbc_analog_en1_gpio_shark>;
         qcom,usbc-analog-en2-gpio = <&tlmm 91 0>;
