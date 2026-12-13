@@ -38,6 +38,10 @@
 #include "sde_color_processing.h"
 #include "sde_hw_rot.h"
 
+#if defined(CONFIG_IRIS2P_FULL_SUPPORT)
+#include "../dsi-staging/dsi_iris2p_api.h"
+#endif
+
 #define SDE_DEBUG_PLANE(pl, fmt, ...) SDE_DEBUG("plane%d " fmt,\
 		(pl) ? (pl)->base.base.id : -1, ##__VA_ARGS__)
 
@@ -4054,6 +4058,10 @@ static int sde_plane_sspp_atomic_update(struct drm_plane *plane,
 			psde->csc_ptr = 0;
 	}
 
+#if defined(CONFIG_IRIS2P_FULL_SUPPORT)
+	/* keep plane color processing out of the Iris HDR path */
+	if (!iris_hdr_enable_get())
+#endif
 	sde_color_process_plane_setup(plane);
 
 	/* update sharpening */

@@ -1369,7 +1369,6 @@ int iris_feature_setting_update_proc(void)
 			}
 			lut_table_update = true;
 			gamma_table_update = true;
-			iris_datapath_csc_enable(user_setting->hdr_setting.hdren);
 			iris_peaking_lce_force_ctrl(!user_setting->hdr_setting.hdren);
 		}
 		chip_setting->hdr_setting = user_setting->hdr_setting;

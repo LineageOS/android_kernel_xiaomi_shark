@@ -18,6 +18,10 @@
 #include "sde_dbg.h"
 #include "sde_kms.h"
 
+#if defined(CONFIG_IRIS2P_FULL_SUPPORT)
+#include "../dsi-staging/dsi_iris2p_api.h"
+#endif
+
 #define SDE_FETCH_CONFIG_RESET_VALUE   0x00000087
 
 /* SDE_SSPP_SRC */
@@ -708,6 +712,28 @@ static void sde_hw_sspp_setup_csc(struct sde_hw_pipe *ctx,
 		idx += CSC_10BIT_OFFSET;
 		csc10 = true;
 	}
+
+#if defined(CONFIG_IRIS2P_FULL_SUPPORT)
+	/* feed Iris the HDR input matrix it expects */
+	if (iris_hdr_enable_get()) {
+		static const struct sde_csc_cfg sde_csc10_iris_hdr = {
+			{
+				/* S15.16 format */
+				0x00010000, 0xFFFF8000, 0x00008000,
+				0x00010000, 0x00000000, 0xFFFF8000,
+				0x00010000, 0x00008000, 0x00008000,
+			},
+			/* signed bias */
+			{ 0x0, 0xfe00, 0xfe00,},
+			{ 0x0, 0x0, 0x0,},
+			/* unsigned clamp */
+			{ 0x0, 0x3ff, 0x40, 0x3c0, 0x40, 0x3c0,},
+			{ 0x0, 0x3ff, 0x0, 0x3ff, 0x0, 0x3ff,},
+		};
+
+		data = (struct sde_csc_cfg *)&sde_csc10_iris_hdr;
+	}
+#endif
 
 	sde_hw_csc_setup(&ctx->hw, idx, data, csc10);
 }
