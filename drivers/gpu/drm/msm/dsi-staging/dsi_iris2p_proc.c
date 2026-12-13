@@ -1262,6 +1262,23 @@ int iris_ioctl_operate_mode(void __user *argp)
 	return ret;
 }
 
+static void iris_peaking_lce_force_ctrl(bool enable)
+{
+	struct feature_setting *chip_setting = &iris_info.chip_setting;
+	struct iris_pq_setting pq_setting = chip_setting->pq_setting;
+	struct iris_lce_setting lce_setting = chip_setting->lce_setting;
+
+	if (!enable) {
+		pq_setting.peaking = 0;
+		lce_setting.mode = 0;
+	}
+	pq_setting.update = 1;
+	lce_setting.update = 1;
+
+	iris_cmd_reg_add(&meta_cmd, IRIS_PQ_SETTING_ADDR, *((u32 *)&pq_setting));
+	iris_cmd_reg_add(&meta_cmd, IRIS_LCE_SETTING_ADDR, *((u32 *)&lce_setting));
+}
+
 int iris_feature_setting_update_proc(void)
 {
 #if 1
@@ -1287,7 +1304,9 @@ int iris_feature_setting_update_proc(void)
 	// PQ setting, MB3
 	if (settint_update->pq_setting) {
 		chip_setting->pq_setting = user_setting->pq_setting;
-		iris_cmd_reg_add(&meta_cmd, IRIS_PQ_SETTING_ADDR, *((u32 *)&chip_setting->pq_setting));
+		/* peaking stays off while HDR is enabled */
+		if (!chip_setting->hdr_setting.hdren)
+			iris_cmd_reg_add(&meta_cmd, IRIS_PQ_SETTING_ADDR, *((u32 *)&chip_setting->pq_setting));
 		pr_info("%s, %d: configValue = 0x%x.\n", __func__, __LINE__, *((u32 *)&chip_setting->pq_setting));
 		settint_update->pq_setting = false;
 	}
@@ -1313,7 +1332,9 @@ int iris_feature_setting_update_proc(void)
 	//LCE Setting,DSC_ENCODER_ALG_PARM2
 	if (settint_update->lce_setting) {
 		chip_setting->lce_setting = user_setting->lce_setting;
-		iris_cmd_reg_add(&meta_cmd, IRIS_LCE_SETTING_ADDR, *((u32 *)&chip_setting->lce_setting));
+		/* LCE stays off while HDR is enabled */
+		if (!chip_setting->hdr_setting.hdren)
+			iris_cmd_reg_add(&meta_cmd, IRIS_LCE_SETTING_ADDR, *((u32 *)&chip_setting->lce_setting));
 		settint_update->lce_setting = false;
 	}
 
@@ -1349,6 +1370,7 @@ int iris_feature_setting_update_proc(void)
 			lut_table_update = true;
 			gamma_table_update = true;
 			iris_datapath_csc_enable(user_setting->hdr_setting.hdren);
+			iris_peaking_lce_force_ctrl(!user_setting->hdr_setting.hdren);
 		}
 		chip_setting->hdr_setting = user_setting->hdr_setting;
 		iris_cmd_reg_add(&meta_cmd, IRIS_HDR_SETTING_ADDR, *((u32 *)&chip_setting->hdr_setting));
