@@ -96,7 +96,7 @@ void iris_clock_tree_init(struct dsi_iris_info *iris_info)
 {
 	struct iris_pll_setting *pll = &(iris_info->hw_setting.pll_setting);
 	struct iris_clock_source *clock = &(iris_info->hw_setting.clock_setting.dclk);
-	u8 clk_default[6] = {0x01, 0x01, 0x03, 0x01, 0x03, 0x00};
+	u8 clk_default[6] = {0x0a, 0x01, 0x03, 0x01, 0x03, 0x00};
 	u8 indx;
 
 	pll->ppll_ctrl0 = 0x2;
