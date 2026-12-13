@@ -1502,13 +1502,14 @@ bool iris_appcode_ready_wait(void)
 
 int iris_low_power_process(void)
 {
-	u8 signal_mode = 0xff, mode_switch, lp_switch, cm_switch;
+	u8 signal_mode = 0xff, mode_switch, lp_switch, cm_switch, lut_switch;
 	int *state = &iris_info.power_status.low_power_state;
 	struct iris_mode_state *mode_state = &iris_info.mode_state;
 	struct feature_setting *chip_setting = &iris_info.chip_setting;
 	struct feature_setting *user_setting = &iris_info.user_setting;
 	struct iris_setting_update *settint_update = &iris_info.settint_update;
 	u32 val;
+	int cnt;
 
 	if(iris_debug_power_opt_disable || (LP_STATE_POWER_UP == *state))
 		return true;
@@ -1520,10 +1521,7 @@ int iris_low_power_process(void)
 		&& ((IRIS_MODE_FRC_PREPARE == mode_state->sf_notify_mode)
 			|| (IRIS_MODE_RFB_PREPARE == mode_state->sf_notify_mode));
 
-	cm_switch = settint_update->hdr_setting
-				|| settint_update->sdr_setting
-				|| settint_update->gamma_table
-				|| (settint_update->cm_setting
+	lut_switch = settint_update->cm_setting
 					&& ((chip_setting->cm_setting.cm3d
  							!= user_setting->cm_setting.cm3d)
  						|| (chip_setting->cm_setting.color_temp_en
@@ -1531,7 +1529,12 @@ int iris_low_power_process(void)
  						|| (chip_setting->cm_setting.color_temp
  							!= user_setting->cm_setting.color_temp)
  						|| (chip_setting->cm_setting.color_temp_adjust
- 							!= user_setting->cm_setting.color_temp_adjust)));
+							!= user_setting->cm_setting.color_temp_adjust));
+
+	cm_switch = settint_update->hdr_setting
+				|| settint_update->sdr_setting
+				|| settint_update->gamma_table
+				|| lut_switch;
 
 	if (lp_switch || mode_switch || cm_switch) {
 		iris_i2c_reg_read(IRIS_MIPI_RX_ADDR + DCS_CMD_PARA_2, &val);
@@ -1547,6 +1550,17 @@ int iris_low_power_process(void)
 		if ((mode_switch || cm_switch) && (LP_STATE_POWER_DOWN == *state)) {
 			iris_i2c_reg_write(IRIS_MIPI_RX_ADDR + DCS_CMD_PARA_2, LP_CMD_LP_EXIT);
 			*state = LP_STATE_POWER_UP_PREPARE;
+			if (lut_switch) {
+				/* apply the new CM LUT in this frame if possible */
+				for (cnt = 0; cnt < 10; cnt++) {
+					usleep_range(2000, 2050);
+					iris_i2c_reg_read(IRIS_MIPI_RX_ADDR + DCS_CMD_PARA_2, &val);
+					if (!(val & 0xff)) {
+						*state = LP_STATE_POWER_UP;
+						return true;
+					}
+				}
+			}
 			return false;
 		}
 
